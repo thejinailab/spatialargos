@@ -13,7 +13,7 @@ Every script starts from `.jinai` files, one per dataset (one section or one org
 | `manifest.json` | dataset, platform, tissue, source, signatures and the markers each signature measured |
 | `positions.parquet` | one row per position: `x_um`, `y_um` and one lineage signal per signature |
 | `labels.parquet` | optional: domain labels of other methods, one column per method and seed |
-| `scores.parquet` | optional: additional module scores used by a figure |
+| `scores.parquet` | optional: additional per-position scores used by a figure; for organoid fidelity, the sum and mean of log1p marker expression per lineage (`sum_<lineage>`, `mean_<lineage>`) |
 
 No gene-level expression and no images are stored. The `.jinai` files of the manuscript are deposited in Zenodo (DOI in the manuscript).
 
@@ -41,12 +41,13 @@ Run scripts from the repository root with `PYTHONPATH=.`, or install with `pip i
 
 | Module | Step |
 |---|---|
-| `signatures.py` | lineage signatures: 24 colorectal and 16 brain marker lists, and the tissue structures they form |
+| `signatures.py` | lineage signatures: 24 colorectal and 16 brain marker lists, and the tissue structures they form; kidney, heart and lung marker lists and the structure maps used for organoid fidelity |
 | `signals.py` | lineage signals s_ij from the markers each platform measures, z-scored within each platform |
 | `aggregate.py` | spatial signature aggregation: k set from position spacing, mean over the k nearest positions |
 | `niches.py` | focal niches (threshold tau, gap g, radius r_max) and compartments |
 | `concordance.py` | niche-level lineage composition, concordance, niche recovery and tissue architecture recovery |
 | `architecture.py` | tissue architecture profiles and similarity, with the label-permutation null |
+| `fidelity.py` | organoid fidelity to a matched tissue at the level of cells, niches and tissue architecture |
 | `io.py` | reading, writing and converting `.jinai` files |
 
 ## Reproducing the manuscript
@@ -54,8 +55,11 @@ Run scripts from the repository root with `PYTHONPATH=.`, or install with `pip i
 ```
 PYTHONPATH=. python scripts/run_colorectal.py data/crc_*.jinai --out results/colorectal   # Fig. 1
 PYTHONPATH=. python scripts/run_benchmark.py  data/crc_*.jinai --out results/benchmark    # Fig. 1i, Extended Data Fig. 6
-PYTHONPATH=. python scripts/run_brain.py      data/brain_*.jinai data/gbm_*.jinai --out results/brain   # Fig. 2
+PYTHONPATH=. python scripts/run_brain.py      data/brain_*.jinai data/gbm_*.jinai --out results/brain   # brain tissue and organoids across platforms
+PYTHONPATH=. python scripts/run_fidelity.py   data/fig2_fidelity --out results/fidelity                # Fig. 2b,g,h, Supplementary Table 7
 ```
+
+`run_fidelity.py` reads the 12 `.jinai` files of the seven organoid-to-tissue comparisons (`fig2_fidelity/` in the Zenodo deposit) and writes `fidelity.csv` (fidelity at the three levels and the two within-comparison P values), `fidelity_per_type.json` (the value of every niche type and structure) and `disease_vs_healthy.json`. To score your own organoid against a reference section, write both with `io.from_anndata(adata, ..., signatures=..., fidelity=True)` and call `spatialargos.fidelity.fidelity(organoid, tissue, compartments, structures)`; the signature sets, compartments and structure maps of the manuscript are in `signatures.FIDELITY`.
 
 Parameters used throughout: tau = 1 s.d.; g = 150 µm; r_max = 300 µm; k = (100 µm / d)^2, bounded between 4 and 80, where d is the median nearest-neighbour spacing; at least 20 positions per niche (10 in brain).
 

@@ -85,7 +85,7 @@ def read(path: str) -> Dataset:
 # output files is left to the user; these functions take the loaded object as it is.
 # ---------------------------------------------------------------------------------------------
 def from_anndata(adata, dataset: str, platform: str, signatures: Optional[Dict] = None,
-                 spatial_key: str = "spatial", **meta) -> Dataset:
+                 spatial_key: str = "spatial", fidelity: bool = False, **meta) -> Dataset:
     """AnnData (positions x genes, coordinates in micrometres in .obsm[spatial_key]) -> Dataset.
 
     Lineage signals are scored from the markers of each signature that the object measures.
@@ -98,7 +98,11 @@ def from_anndata(adata, dataset: str, platform: str, signatures: Optional[Dict] 
     man = {"dataset": dataset, "platform": platform, "units": "micrometre",
            "markers_measured": {k: list(v) for k, v in found.items()}}
     man.update(meta)
-    return Dataset(man, xy, s.reset_index(drop=True))
+    scores = None
+    if fidelity:   # sum and mean of log1p marker expression per lineage, for scripts/run_fidelity.py
+        from .fidelity import marker_scores
+        scores = marker_scores(adata, sigs)
+    return Dataset(man, xy, s.reset_index(drop=True), None, scores)
 
 
 def from_table(xy, expression: pd.DataFrame, dataset: str, platform: str,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SpatialARGOS v1.1. Copyright 2026 Guangxu Jin. Licensed under the Apache License 2.0.
-"""Brain tissue and organoids (Fig. 2, Extended Data Fig. 7, Supplementary Table 7).
+"""Brain tissue and organoids across platforms (Extended Data Fig. 7, Supplementary Table 7).
 
     python scripts/run_brain.py data/brain/*.jinai --out results/brain
 
@@ -8,10 +8,11 @@ Each .jinai manifest carries a group: Normal, AD, GBM (engineered GBM organoids)
 organoids), GBM_PDO (patient-derived GBM organoid), GBM_tissue (GBM sections) or Normal_Xenium (the
 normal section used only as a reference for the GBM comparison).
 
-1. Niche recovery of organoids and AD brain against normal brain, cross-platform pairs (Fig. 2c).
+1. Niche recovery of organoids and AD brain against normal brain, cross-platform pairs (Extended Data Fig. 7b).
 2. Tissue architecture similarity to normal brain, with the label-permutation null (Extended Data Fig. 7e).
 3. GBM organoids against GBM tissue and against normal brain at the cell, niche and tissue architecture
-   levels, with the label-permutation null (Fig. 2d,e).
+   levels, with the label-permutation null (earlier analysis, not reported in the manuscript; organoid
+   fidelity in Fig. 2 is computed by scripts/run_fidelity.py).
 """
 import argparse
 import json

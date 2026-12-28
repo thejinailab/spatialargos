@@ -82,3 +82,76 @@ BRAIN_STRUCTURES = {'Upper_layer_neuron': 'neuronal', 'Deep_layer_neuron': 'neur
           'Reactive_astrocyte': 'disease', 'Microglia': 'disease', 'Plaque_microglia': 'disease',
           'Progenitor_zone': 'progenitor', 'Intermediate_progenitor': 'progenitor', 'Cycling': 'progenitor',
           'Vascular': 'vascular', 'Mural': 'vascular', 'Hypoxic': 'hypoxic'}
+
+
+# ---------------------------------------------------------------------------------------------
+# Organoid fidelity (Fig. 2): lineage signatures, compartments and the structure that each niche
+# type or compartment belongs to, per tissue. Brain and glioblastoma use BRAIN_SIGNATURES.
+# ---------------------------------------------------------------------------------------------
+_VASC_IMMUNE = {'Endothelial': ['PECAM1', 'VWF', 'CDH5', 'EMCN', 'CLDN5'], 'Mural': ['PDGFRB', 'RGS5', 'ACTA2', 'MYH11'],
+                'Myeloid': ['CD68', 'CD163', 'C1QA', 'LYZ', 'MARCO'], 'T_cell': ['CD3E', 'CD3D', 'CD2', 'TRAC'],
+                'Cycling': ['MKI67', 'TOP2A', 'CENPF']}
+KIDNEY_SIGNATURES = {
+    'Proximal_tubule': ['LRP2', 'CUBN', 'SLC34A1', 'HNF4A', 'GPX3', 'MIOX'],
+    'Loop_distal_tubule': ['UMOD', 'SLC12A1', 'SLC12A3', 'CALB1', 'EGF'],
+    'Collecting_duct': ['AQP2', 'GATA3', 'KRT7', 'SCNN1G', 'FOXI1'],
+    'Podocyte': ['NPHS1', 'NPHS2', 'PODXL', 'WT1', 'PTPRO'],
+    'Endothelial': ['PECAM1', 'VWF', 'CLDN5', 'PLVAP', 'EMCN', 'FLT1'],
+    'Mural': ['PDGFRB', 'ACTA2', 'RGS5', 'MYH11'],
+    'Fibroblast': ['COL1A1', 'COL1A2', 'DCN', 'LUM', 'FAP', 'PDGFRA'],
+    'Myeloid': ['CD68', 'CD163', 'C1QA', 'LYZ', 'CD14', 'ITGAX'],
+    'T_cell': ['CD3E', 'CD3D', 'CD2', 'CD8A', 'CD4', 'TRAC'],
+    'B_plasma': ['MS4A1', 'CD79A', 'JCHAIN', 'MZB1', 'IGKC'],
+    'Cycling': ['MKI67', 'TOP2A', 'CENPF'],
+}
+HEART_SIGNATURES = dict(_VASC_IMMUNE,
+    Ventricular_cardiomyocyte=['MYH7', 'MYL2', 'MYL3', 'TNNT2', 'ACTC1', 'MB'],
+    Atrial_cardiomyocyte=['NPPA', 'MYL7', 'MYL4', 'MYH6'],
+    Fibroblast=['DCN', 'LUM', 'COL1A1', 'COL1A2', 'PDGFRA', 'POSTN'],
+    Epicardial=['WT1', 'UPK3B', 'MSLN', 'KRT19'])
+LUNG_SIGNATURES = dict(_VASC_IMMUNE,
+    Alveolar_type1=['AGER', 'CAV1', 'RTKN2', 'EMP2', 'CLIC5'],
+    Alveolar_type2=['SFTPC', 'SFTPB', 'SFTPA1', 'SFTPA2', 'NAPSA', 'LAMP3'],
+    Ciliated=['FOXJ1', 'CAPS', 'TPPP3', 'PIFO'],
+    Secretory=['SCGB1A1', 'SCGB3A1', 'SCGB3A2', 'MUC5B', 'MUC5AC'],
+    Basal=['KRT5', 'TP63', 'KRT17', 'KRT15'],
+    Fibroblast=['DCN', 'LUM', 'COL1A1', 'COL1A2', 'PDGFRA'])
+
+FIDELITY = {
+    'gbm': dict(
+        signatures=BRAIN_SIGNATURES, compartments=BRAIN_COMPARTMENTS,
+        structures={'Hypoxic': 'Perinecrotic', 'Vascular': 'Microvascular', 'Mural': 'Microvascular',
+                    'Progenitor_zone': 'Cellular tumor', 'Intermediate_progenitor': 'Cellular tumor',
+                    'Cycling': 'Cellular tumor', 'OPC': 'Cellular tumor',
+                    'Reactive_astrocyte': 'Leading edge', 'Microglia': 'Leading edge',
+                    'Plaque_microglia': 'Leading edge', 'Astrocyte': 'Leading edge',
+                    'Upper_layer_neuron': 'Surrounding brain', 'Deep_layer_neuron': 'Surrounding brain',
+                    'Excitatory_neuron': 'Surrounding brain', 'Inhibitory_neuron': 'Surrounding brain',
+                    'Oligodendrocyte_tract': 'Surrounding brain'}),
+    'brain': dict(
+        signatures=BRAIN_SIGNATURES, compartments=BRAIN_COMPARTMENTS,
+        structures={'Upper_layer_neuron': 'Neuronal', 'Deep_layer_neuron': 'Neuronal', 'Excitatory_neuron': 'Neuronal',
+                    'Inhibitory_neuron': 'Neuronal', 'Oligodendrocyte_tract': 'Glial', 'OPC': 'Glial',
+                    'Astrocyte': 'Glial', 'Reactive_astrocyte': 'Glial', 'Microglia': 'Glial',
+                    'Plaque_microglia': 'Glial', 'Progenitor_zone': 'Progenitor',
+                    'Intermediate_progenitor': 'Progenitor', 'Cycling': 'Progenitor',
+                    'Vascular': 'Vascular', 'Mural': 'Vascular'}),
+    'kidney': dict(
+        signatures=KIDNEY_SIGNATURES,
+        compartments={'Proximal_tubule', 'Collecting_duct', 'Fibroblast', 'Loop_distal_tubule'},
+        structures={'Podocyte': 'Glomerulus', 'Proximal_tubule': 'Tubule', 'Loop_distal_tubule': 'Tubule',
+                    'Collecting_duct': 'Collecting duct', 'Endothelial': 'Vascular', 'Mural': 'Vascular',
+                    'Fibroblast': 'Interstitium', 'Myeloid': 'Immune', 'T_cell': 'Immune', 'B_plasma': 'Immune',
+                    'Cycling': 'Proliferating'}),
+    'heart': dict(
+        signatures=HEART_SIGNATURES, compartments={'Ventricular_cardiomyocyte', 'Fibroblast'},
+        structures={'Ventricular_cardiomyocyte': 'Ventricular myocardium', 'Atrial_cardiomyocyte': 'Atrial myocardium',
+                    'Fibroblast': 'Interstitium', 'Endothelial': 'Vascular', 'Mural': 'Vascular',
+                    'Epicardial': 'Epicardium', 'Myeloid': 'Immune', 'T_cell': 'Immune', 'Cycling': 'Proliferating'}),
+    'lung': dict(
+        signatures=LUNG_SIGNATURES, compartments={'Alveolar_type1', 'Alveolar_type2', 'Fibroblast'},
+        structures={'Alveolar_type1': 'Alveolus', 'Alveolar_type2': 'Alveolus', 'Ciliated': 'Ciliated epithelium',
+                    'Secretory': 'Secretory epithelium', 'Basal': 'Basal layer', 'Fibroblast': 'Interstitium',
+                    'Endothelial': 'Vascular', 'Mural': 'Vascular', 'Myeloid': 'Immune', 'T_cell': 'Immune',
+                    'Cycling': 'Proliferating'}),
+}
