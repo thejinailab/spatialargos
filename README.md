@@ -35,7 +35,7 @@ Python 3.10 or later.
 pip install -r requirements.txt
 ```
 
-Run scripts from the repository root with `PYTHONPATH=.`, or install with `pip install -e .`.
+Run scripts from the repository root with `PYTHONPATH=.`.
 
 ## Method (`spatialargos/`)
 
@@ -52,10 +52,12 @@ Run scripts from the repository root with `PYTHONPATH=.`, or install with `pip i
 
 ## Reproducing the manuscript
 
+Unpack the two data archives of the Zenodo deposit into `data/` (folders `colorectal/`, `brain/` and `fig2_fidelity/`), then run:
+
 ```
-PYTHONPATH=. python scripts/run_colorectal.py data/crc_*.jinai --out results/colorectal   # Fig. 1
-PYTHONPATH=. python scripts/run_benchmark.py  data/crc_*.jinai --out results/benchmark    # Fig. 1i, Extended Data Fig. 6
-PYTHONPATH=. python scripts/run_brain.py      data/brain_*.jinai data/gbm_*.jinai --out results/brain   # brain tissue and organoids across platforms
+PYTHONPATH=. python scripts/run_colorectal.py data/colorectal/*.jinai --out results/colorectal   # Fig. 1
+PYTHONPATH=. python scripts/run_benchmark.py  data/colorectal/*.jinai --out results/benchmark    # Fig. 1i, Extended Data Fig. 6
+PYTHONPATH=. python scripts/run_brain.py      data/brain/*.jinai --out results/brain              # Extended Data Fig. 7, Supplementary Table 7
 PYTHONPATH=. python scripts/run_fidelity.py   data/fig2_fidelity --out results/fidelity                # Fig. 2b,g,h, Supplementary Table 7
 PYTHONPATH=. python scripts/run_fidelity.py   data/fig2_fidelity --out results/fidelity --tau_sweep    # also fidelity by tau: Supplementary Table 7, Extended Data Fig. 10
 ```

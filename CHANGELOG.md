@@ -1,11 +1,15 @@
 # Changelog
 
-## Unreleased
+## v1.2 (2026-12-28, updated 2026-12-30)
+
+Update of 2026-12-30:
 
 - `scripts/run_fidelity.py`: new option `--tau_sweep`, tissue architecture fidelity, niches and coverage at each threshold tau, and disease against healthy organoids at each tau (Supplementary Table 7 and Extended Data Fig. 10). Results without the option are unchanged.
 - `spatialargos/fidelity.py`: `architecture_at_tau`, `structure_units` and `coverage`; `structure_occupancy` takes `tau` (default 1).
+- Data: the MERSCOPE section `merscope_dm1769_brain` is no longer part of the brain data, and the Xenium section `x10_brain_healthy` belongs to the normal group.
+- `README.md`: data folders of the Zenodo deposit; `scripts/run_brain.py`: header updated.
 
-## v1.2 (2026-12-28)
+Release of 2026-12-28:
 
 Organoid fidelity to matched tissue (Fig. 2 of the manuscript).
 

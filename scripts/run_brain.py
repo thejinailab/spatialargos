@@ -5,8 +5,8 @@
     python scripts/run_brain.py data/brain/*.jinai --out results/brain
 
 Each .jinai manifest carries a group: Normal, AD, GBM (engineered GBM organoids), Dev (developmental
-organoids), GBM_PDO (patient-derived GBM organoid), GBM_tissue (GBM sections) or Normal_Xenium (the
-normal section used only as a reference for the GBM comparison).
+organoids), GBM_PDO (patient-derived GBM organoid) or GBM_tissue (GBM sections). The normal sections are
+17 Visium sections and one Xenium section.
 
 1. Niche recovery of organoids and AD brain against normal brain, cross-platform pairs (Extended Data Fig. 7b).
 2. Tissue architecture similarity to normal brain, with the label-permutation null (Extended Data Fig. 7e).
