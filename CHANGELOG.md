@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `scripts/run_fidelity.py`: new option `--tau_sweep`, tissue architecture fidelity, niches and coverage at each threshold tau, and disease against healthy organoids at each tau (Supplementary Table 7 and Extended Data Fig. 10). Results without the option are unchanged.
+- `spatialargos/fidelity.py`: `architecture_at_tau`, `structure_units` and `coverage`; `structure_occupancy` takes `tau` (default 1).
+
 ## v1.2 (2026-12-28)
 
 Organoid fidelity to matched tissue (Fig. 2 of the manuscript).

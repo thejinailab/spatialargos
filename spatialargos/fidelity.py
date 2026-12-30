@@ -143,8 +143,9 @@ def _ring_occupancy(xy, units, structs, bin_um, ring_um):
     return {s: np.mean(v, axis=0) for s, v in acc.items()}
 
 
-def structure_occupancy(ds, types, compartments, structures):
-    """Ring occupancy of every structure, from the SpatialARGOS niches and compartments of the lineages in types."""
+def structure_units(ds, types, compartments, structures, tau=1.0):
+    """SpatialARGOS niches and compartments of the lineages in types at the threshold tau (s.d.), as
+    (structure, member positions), with the position spacing."""
     xy = ds.xy
     pr = aggregate.adaptive_parameters(xy, 100.0, aggregate.TARGET_NICHE_GAP_UM_FACTOR)
     sp = pr['median_position_spacing_um']
@@ -154,12 +155,56 @@ def structure_occupancy(ds, types, compartments, structures):
     for s in types:
         if s not in structures or s not in sm.columns:
             continue
-        parts = (nm.detect_compartments(xy, sm, s, 1.0, 10, gap) if s in compartments
-                 else nm.detect_focal_niches(xy, sm, s, 1.0, 10, gap, 300.0))
+        parts = (nm.detect_compartments(xy, sm, s, tau, 10, gap) if s in compartments
+                 else nm.detect_focal_niches(xy, sm, s, tau, 10, gap, 300.0))
         units += [(structures[s], np.asarray(q['member_indices'])) for q in parts]
+    return units, sp
+
+
+def coverage(ds, units):
+    """Fraction of the positions of a sample that lie inside at least one niche or compartment."""
+    inside = np.zeros(len(ds.xy), bool)
+    for _, idx in units:
+        inside[idx] = True
+    return float(inside.mean())
+
+
+def structure_occupancy(ds, types, compartments, structures, tau=1.0):
+    """Ring occupancy of every structure, from the SpatialARGOS niches and compartments of the lineages in types."""
+    units, sp = structure_units(ds, types, compartments, structures, tau)
+    return _occupancy_of(ds.xy, units, sp, types, structures)
+
+
+def _occupancy_of(xy, units, sp, types, structures):
     structs = sorted({structures[t] for t in types if t in structures})
     occ = _ring_occupancy(xy, units, structs, max(20.0, sp), max(100.0, 1.5 * sp)) if units and len(structs) >= 3 else {}
     return structs, occ
+
+
+def _structure_scores(structs, oo, ot):
+    out = {}
+    for s in structs:
+        m = np.array([t != s for t in structs])
+        p = s in oo and oo[s][m].sum() > 0
+        q = s in ot and ot[s][m].sum() > 0
+        if p or q:
+            out[s] = 1 - jsd2(oo[s][m], ot[s][m]) if p and q else 0.0
+    return out
+
+
+def architecture_at_tau(organoid, tissue, compartments, structures, tau):
+    """Tissue architecture fidelity at the threshold tau (s.d.), with the number of niches and compartments and the
+    fraction of positions inside them in each sample. The fidelity is nan when either sample forms no niche."""
+    types = sorted(set(measured(organoid)) & set(measured(tissue)))
+    uo, so = structure_units(organoid, types, compartments, structures, tau)
+    ut, st = structure_units(tissue, types, compartments, structures, tau)
+    structs, oo = _occupancy_of(organoid.xy, uo, so, types, structures)
+    _, ot = _occupancy_of(tissue.xy, ut, st, types, structures)
+    per = _structure_scores(structs, oo, ot) if uo and ut else {}
+    return dict(tau=float(tau), architecture=float(np.mean(list(per.values()))) if per else float('nan'),
+                organoid_niches=len(uo), tissue_niches=len(ut),
+                organoid_coverage=coverage(organoid, uo), tissue_coverage=coverage(tissue, ut),
+                per_structure={k: float(v) for k, v in per.items()})
 
 
 def fidelity(organoid, tissue, compartments, structures):
@@ -173,13 +218,7 @@ def fidelity(organoid, tissue, compartments, structures):
     per_niche = {t: (1 - jsd2(no[t], nt[t]) if t in no and t in nt else 0.0) for t in types if t in no or t in nt}
     structs, oo = structure_occupancy(organoid, types, compartments, structures)
     _, ot = structure_occupancy(tissue, types, compartments, structures)
-    per_struct = {}
-    for s in structs:
-        m = np.array([t != s for t in structs])
-        p = s in oo and oo[s][m].sum() > 0
-        q = s in ot and ot[s][m].sum() > 0
-        if p or q:
-            per_struct[s] = 1 - jsd2(oo[s][m], ot[s][m]) if p and q else 0.0
+    per_struct = _structure_scores(structs, oo, ot)
     mean = lambda d: float(np.mean(list(d.values()))) if d else float('nan')
     return dict(lineages=len(types), cell=float(cell), niche=mean(per_niche), architecture=mean(per_struct),
                 per_niche_type={k: float(v) for k, v in per_niche.items()},
